@@ -23,7 +23,10 @@ from envadmin import router as envadmin_router
 from feiertage import router as holidays_router
 from leveling import router as leveling_router
 from overview import router as overview_router
-from user_absences import org_router as all_absences_router, router as user_absences_router
+from user_absences import router as user_absences_router
+from absence_feed import router as absence_feed_router
+from backup_targets_api import router as backup_targets_router
+from sessions import router as sessions_router
 from files_api import router as files_router
 from finance_api import router as finance_router
 from config import FRONTEND_DIST
@@ -52,7 +55,7 @@ async def lifespan(_app):
     yield
 
 
-app = FastAPI(title="OpenPlan", version="0.14.0", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)   # Dokumentation: apidocs.py (lokal, API_DOCS)
+app = FastAPI(title="OpenPlan", version="0.17.5", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)   # Dokumentation: apidocs.py (lokal, API_DOCS)
 
 # HTTP -> HTTPS: nur wenn FORCE_HTTPS=1 UND der HTTPS-Listener tatsächlich läuft (Marker data/tls/serving). So sperrt man sich nie aus,
 # solange noch kein Zertifikat existiert. Ausgenommen: ACME-HTTP-01 und der Health-Check (Docker/Monitoring).
@@ -89,7 +92,9 @@ app.include_router(dashboard_router)
 app.include_router(leveling_router)
 app.include_router(overview_router)
 app.include_router(user_absences_router)
-app.include_router(all_absences_router)
+app.include_router(absence_feed_router)
+app.include_router(backup_targets_router)
+app.include_router(sessions_router)
 app.include_router(apitokens.router)
 app.include_router(refs.router)
 app.include_router(webhooks.router)

@@ -31,7 +31,9 @@ def test_open_mode_default(anon, monkeypatch):
     spec = anon.get("/openapi.json").json()
     assert spec["info"]["title"] == "OpenPlan" and "HTTPBearer" in spec["components"]["securitySchemes"]
     assert "Authorization: Bearer" in spec["info"]["description"]
-    assert anon.get("/docs-assets/gibtes-nicht.js").status_code == 404 and anon.get("/docs-assets/..%2f..%2fmain.py").status_code in (404, 422)
+    assert anon.get("/docs-assets/gibtes-nicht.js").status_code == 404
+    trav = anon.get("/docs-assets/..%2f..%2fmain.py")        # kein Zugriff außerhalb der Assets: 404/422, oder (mit gebautem Frontend) nur die App-Startseite
+    assert trav.status_code in (404, 422) or ("include_router" not in trav.text and "<html" in trav.text.lower())
 
 
 def test_every_operation_has_tag_and_summary(anon, monkeypatch):

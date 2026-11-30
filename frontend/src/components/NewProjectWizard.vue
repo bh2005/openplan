@@ -17,7 +17,7 @@ const KINDS: { kind: WizardKind; icon: string; title: string; text: string }[] =
   { kind: 'network', icon: '🌐', title: 'Netzwerk-/Geräte-Rollout', text: 'Konzeption, Beschaffung, Rollout je Standort (danach Geräteliste importieren), Abschluss.' },
   { kind: 'migration', icon: '🖥️', title: 'Server-Migration auf neues Cluster', text: 'Analyse, Aufbau Zielumgebung, Pilot, vier Migrationswellen, Hypercare und Rückbau, mit Freigabe-Gates.' },
   { kind: 'release', icon: '🔄', title: 'Transition Release-Wechsel', text: 'Bewertung, Test und Abnahme, Schulung, Cutover, Hypercare und Übergabe in den Betrieb, mit drei Gates.' },
-  { kind: 'patchpanel', icon: '🔌', title: 'Einbau Patchfelder / Verkabelung', text: 'Planung, Montage, Verlegen und Auflegen, Messung, Patchaufträge aus Portwerk, Abnahme.' },
+  { kind: 'patchpanel', icon: '🔌', title: 'Einbau Patchfelder / Verkabelung', text: 'Planung, Beschaffung, Montage je Standort, Trunk und Patchung (Patchaufträge aus Portwerk), Messung und Abnahme.' },
 ]
 const STEPS = ['Art', 'Grunddaten', 'Team', 'Berichte', 'Fertig']
 
@@ -169,7 +169,7 @@ async function create() {
 .steps b { display: inline-flex; width: 20px; height: 20px; border-radius: 50%; background: var(--chip); align-items: center; justify-content: center; font-size: 11px; }
 .steps li.done button { border-bottom-color: var(--ok); color: var(--fg); }
 .steps li.on button { border-bottom-color: var(--accent); color: var(--fg); font-weight: 600; }
-.steps li.on b { background: var(--accent); color: #fff; }
+.steps li.on b { background: var(--accent-emph); color: #fff; }
 .dim { color: var(--fg-dim); font-size: 13px; margin: 0 0 10px; }
 .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .kind { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--border); background: var(--bg-head); }

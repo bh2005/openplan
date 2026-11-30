@@ -17,6 +17,8 @@ import feiertage
 import acme_client
 import audit
 import backup
+import backup_targets
+import sessions
 import files_api
 import history
 from i18n import tr
@@ -96,7 +98,8 @@ def login(body: LoginIn, request: Request, db=Depends(get_db, scope="function"))
     elif not row or row["auth_source"] == "ldap" or not verify_password(body.password, row["password_hash"]):
         fail("Benutzer unbekannt" if not row else "falsches Passwort")
     audit.log(db, row["username"], "login", row["auth_source"], ip)
-    return {"token": create_token(row["id"], row["username"], row["role"], row["token_version"]),
+    sid = sessions.start(db, row["id"], request)
+    return {"token": create_token(row["id"], row["username"], row["role"], row["token_version"], sid),
             "user": {"id": row["id"], "username": row["username"], "display_name": row["display_name"], "role": row["role"],
                      "email": row["email"], "notify_email": row["notify_email"], "lang": row["lang"], "theme": row["theme"], "see_all": row["see_all"]}}
 
@@ -115,8 +118,10 @@ def change_password(body: PasswordIn, request: Request, user=Depends(current_use
         raise HTTPException(400, "Altes Passwort falsch")
     ver = row["token_version"] + 1                           # alle anderen Sitzungen enden; diese bekommt ein neues Token
     db.execute("UPDATE users SET password_hash=?, token_version=? WHERE id=?", (hash_password(body.new_password), ver, user["id"]))
+    sessions.end_all(db, user["id"])                         # alle Anmeldungen enden; diese bekommt eine neue Sitzung
+    sid = sessions.start(db, user["id"], request)
     audit.log(db, user, "password.change", "", audit.ip_of(request))
-    return {"ok": True, "token": create_token(user["id"], user["username"], user["role"], ver)}
+    return {"ok": True, "token": create_token(user["id"], user["username"], user["role"], ver, sid)}
 
 
 @router.get("/users")
@@ -454,6 +459,7 @@ def admin_set_password(uid: int, body: AdminPasswordIn, request: Request, admin=
     if u["auth_source"] == "service":
         raise HTTPException(400, "Dienstkonten haben kein Passwort (Zugang über API-Token)")
     db.execute("UPDATE users SET password_hash=?, token_version=token_version+1 WHERE id=?", (hash_password(body.new_password), uid))   # Sitzungen des Benutzers enden
+    sessions.end_all(db, uid)
     audit.log(db, admin, "user.password", u["username"], audit.ip_of(request))
     return {"ok": True}
 
@@ -467,6 +473,7 @@ def admin_end_sessions(uid: int, admin=Depends(require_admin), db=Depends(get_db
     if uid == admin["id"]:
         raise HTTPException(400, "Eigene Sitzung bitte über „Abmelden“ beenden")
     db.execute("UPDATE users SET token_version=token_version+1 WHERE id=?", (uid,))
+    sessions.end_all(db, uid)
     audit.log(db, admin, "user.logout", u["username"])
     return {"ok": True}
 
@@ -1198,6 +1205,7 @@ def create_backup(request: Request, user=Depends(require_admin), db=Depends(get_
         audit.log_now(user["username"], "backup.fail", str(e)[:300], audit.ip_of(request))
         raise HTTPException(500, "Sicherung fehlgeschlagen: %s" % e)
     res["pruned"] = backup.prune(int(backup.settings(db)["keep"]))
+    backup_targets.push_async(backup.BACKUP_DIR / res["name"], actor=user["username"])        # externe Ziele im Hintergrund
     audit.log(db, user, "backup.create", "%s (%d Bytes)" % (res["name"], res["size"]), audit.ip_of(request))
     return {**_backup_state(db), "created": res}
 

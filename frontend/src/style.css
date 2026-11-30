@@ -1,26 +1,27 @@
 ﻿:root {
-  --bg: #ffffff; --bg-head: #f3f5f8; --bg-top: #14213d; --bg-input: #fff; --fg: #1b2330; --fg-dim: #5b6677;
-  --border: #dde2ea; --accent: #1f6feb; --ok: #2da44e; --chip: #e8ecf2;
-  --row-alt: rgba(0, 0, 0, .025); --row-alt-solid: #fafbfc; --row-sel: rgba(31, 111, 235, .13); --row-sel-solid: #e4eefc;
-  --off: rgba(0, 0, 0, .045); --today: #e5484d; --dep: #5b6677;
+  --bg: #eceff3; --bg-head: #e1e5ea; --bg-top: #14213d; --bg-input: #f6f7f9; --fg: #1b2330; --fg-dim: #566173;
+  --border: #cdd3db; --accent: #1f6feb; --accent-emph: var(--accent); --ok: #2da44e; --chip: #dde2e9;
+  --row-alt: rgba(0, 0, 0, .03); --row-alt-solid: #e6e9ee; --row-sel: rgba(31, 111, 235, .14); --row-sel-solid: #d9e4f5;
+  --off: rgba(0, 0, 0, .055); --today: #e5484d; --dep: #5b6677;
   --blocked: #d97706; --bar: #3b82f6; --bar-critical: #dc2626; --bar-near: #f59e0b; --bar-summary: #1f2937; --bar-ms: #7c3aed; --prog: rgba(0, 0, 0, .38); --baseline: #9aa4b2;
 }
+/* Dark-Farben „Soft Dark“ wie GitHub „Dark dimmed“: Seite #22272e, Karten/Kopf #2d333b, vertieft #1c2128, Rahmen #444c56, Text #adbac7, gedämpft #768390, Akzent #539bf5 (Buttons #316dca) */
 /* Darstellung: data-theme="light"|"dark" erzwingt den Modus, ohne Attribut gilt die Systemeinstellung */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f1419; --bg-head: #161c24; --bg-top: #0b1020; --bg-input: #0f1419; --fg: #e6edf3; --fg-dim: #8b97a7;
-    --border: #2a323d; --accent: #4493f8; --chip: #1e2631;
-    --row-alt: rgba(255, 255, 255, .025); --row-alt-solid: #121820; --row-sel: rgba(68, 147, 248, .18); --row-sel-solid: #14263f;
-    --off: rgba(255, 255, 255, .04); --dep: #8b97a7;
+    --bg: #22272e; --bg-head: #2d333b; --bg-top: #1c2128; --bg-input: #1c2128; --fg: #adbac7; --fg-dim: #768390;
+    --border: #444c56; --accent: #539bf5; --accent-emph: #316dca; --chip: #373e47;
+    --row-alt: rgba(255, 255, 255, .025); --row-alt-solid: #262c34; --row-sel: rgba(83, 155, 245, .18); --row-sel-solid: #2b3a4f;
+    --off: rgba(255, 255, 255, .04); --dep: #768390;
     --blocked: #f59e0b; --bar: #4c8dff; --bar-summary: #cbd5e1; --bar-ms: #a78bfa; --prog: rgba(0, 0, 0, .45);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-    --bg: #0f1419; --bg-head: #161c24; --bg-top: #0b1020; --bg-input: #0f1419; --fg: #e6edf3; --fg-dim: #8b97a7;
-    --border: #2a323d; --accent: #4493f8; --chip: #1e2631;
-    --row-alt: rgba(255, 255, 255, .025); --row-alt-solid: #121820; --row-sel: rgba(68, 147, 248, .18); --row-sel-solid: #14263f;
-    --off: rgba(255, 255, 255, .04); --dep: #8b97a7;
+    --bg: #22272e; --bg-head: #2d333b; --bg-top: #1c2128; --bg-input: #1c2128; --fg: #adbac7; --fg-dim: #768390;
+    --border: #444c56; --accent: #539bf5; --accent-emph: #316dca; --chip: #373e47;
+    --row-alt: rgba(255, 255, 255, .025); --row-alt-solid: #262c34; --row-sel: rgba(83, 155, 245, .18); --row-sel-solid: #2b3a4f;
+    --off: rgba(255, 255, 255, .04); --dep: #768390;
     --blocked: #f59e0b; --bar: #4c8dff; --bar-summary: #cbd5e1; --bar-ms: #a78bfa; --prog: rgba(0, 0, 0, .45);
   color-scheme: dark;
 }
@@ -34,7 +35,7 @@ button, select, input, textarea { font: inherit; color: var(--fg); }
 button { background: var(--bg-head); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
 button:hover:not(:disabled) { border-color: var(--accent); }
 button:disabled { opacity: .45; cursor: default; }
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary { background: var(--accent-emph); border-color: var(--accent-emph); color: #fff; }
 button.danger { color: var(--bar-critical); }
 button.ghost { background: transparent; }
 input:not([type=checkbox]), select, textarea { background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; }

@@ -27,16 +27,17 @@ async function create() {
     const r = await api.createApiToken({ name: f.name.trim(), username: f.username.trim(), role: f.role, scope: f.scope, project_ids: f.project_ids, expires_days: f.expires_days, absences: f.absences })
     fresh.value = { token: r.token, username: r.username }
     f.name = ''
+    f.absences = false
     toast(tr('Zugang erstellt'))
     await load()
   } catch (e) { toast((e as Error).message, 'error') } finally { busy.value = false }
 }
+async function toggleAbsences(t: ApiToken) {
+  try { await api.updateApiToken(t.id, { absences: !t.absences }); await load() } catch (e) { toast((e as Error).message, 'error') }
+}
 async function revoke(t: ApiToken) {
   if (!confirm(tr('Zugang widerrufen? Systeme, die diesen Schlüssel nutzen, verlieren sofort den Zugriff.'))) return
   try { await api.revokeApiToken(t.id); toast(tr('Zugang widerrufen')); await load() } catch (e) { toast((e as Error).message, 'error') }
-}
-async function toggleAbsences(t: ApiToken) {
-  try { await api.updateApiToken(t.id, { absences: !t.absences }); await load() } catch (e) { toast((e as Error).message, 'error') }
 }
 async function copy() {
   try { await navigator.clipboard.writeText(fresh.value!.token); toast(tr('Kopiert')) } catch { /* Markieren genügt */ }
@@ -68,10 +69,10 @@ const example = computed(() => `curl -H "Authorization: Bearer ${fresh.value?.to
           <select v-model="f.role"><option value="editor">editor</option><option value="viewer">viewer</option></select>
         </label>
         <label>{{ $t('Laufzeit (Tage)') }}<input v-model.number="f.expires_days" type="number" min="1" max="3650" required /></label>
+        <label class="chk wide"><input v-model="f.absences" type="checkbox" /> {{ $t('Freigabe „Abwesenheiten“: darf die persönlichen Abwesenheiten aller Benutzer lesen (z. B. für Portwerk)') }}</label>
         <label class="wide">{{ $t('Projekte (leer = alle des Kontos)') }}
           <select v-model="f.project_ids" multiple size="4"><option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option></select>
         </label>
-        <label class="wide check"><input v-model="f.absences" type="checkbox" /> {{ $t('Darf die Abwesenheiten aller Benutzer lesen (nur Zeitraum und Art, ohne Notiz; „Krank“ erscheint als „Sonstiges“) – z. B. für Portwerk') }}</label>
         <button class="primary" :disabled="busy || !valid">{{ $t('Zugang erstellen') }}</button>
       </form>
     </fieldset>
@@ -84,7 +85,7 @@ const example = computed(() => `curl -H "Authorization: Bearer ${fresh.value?.to
           <td>{{ t.username }} <small class="dim">({{ t.role }})</small></td>
           <td>{{ t.scope === 'write' ? $t('lesen und schreiben') : $t('nur lesen') }}</td>
           <td>{{ t.project_ids.length ? t.project_ids.map(pname).join(', ') : $t('alle') }}</td>
-          <td><label class="check" :title="$t('Darf die Abwesenheiten aller Benutzer lesen')"><input type="checkbox" :checked="t.absences" @change="toggleAbsences(t)" /> {{ t.absences ? $t('lesen') : $t('nein') }}</label></td>
+          <td><input type="checkbox" :checked="t.absences" :title="$t('Darf die Abwesenheiten aller Benutzer lesen')" @change="toggleAbsences(t)" /></td>
           <td>{{ when(t.expires_at) }} <span v-if="t.expired" class="bad">{{ $t('abgelaufen') }}</span></td>
           <td>{{ when(t.last_used_at) }}</td>
           <td class="act"><button type="button" class="danger" @click="revoke(t)">{{ $t('Widerrufen') }}</button></td>
@@ -102,7 +103,7 @@ const example = computed(() => `curl -H "Authorization: Bearer ${fresh.value?.to
 .keyrow { display: flex; gap: 8px; margin: 6px 0; } .key { flex: 1; font-family: monospace; }
 fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin: 12px 0; } legend { padding: 0 6px; color: var(--fg-dim); font-size: 13px; }
 .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; align-items: end; }
-.form label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; } .form .wide { grid-column: 1 / -1; } .form label.check, label.check { flex-direction: row; align-items: center; gap: 6px; }
+.form label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; } .form .wide { grid-column: 1 / -1; } .form .chk { flex-direction: row; align-items: center; gap: 6px; }
 .tbl { border-collapse: collapse; width: 100%; margin: 10px 0; }
 .tbl th, .tbl td { text-align: left; padding: 6px; border-bottom: 1px solid var(--border); vertical-align: top; } .act { text-align: right !important; }
 tr.gone td { opacity: .55; }

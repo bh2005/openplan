@@ -255,6 +255,15 @@ CREATE TABLE IF NOT EXISTS journal (
     ts TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_journal_project ON journal(project_id, id DESC);
+CREATE TABLE IF NOT EXISTS sessions (            -- Anmeldungen (JWT trägt die Kennung als sid): Sitzungsliste, einzeln beendbar
+    id TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    ip TEXT NOT NULL DEFAULT '',
+    user_agent TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    last_seen TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
 CREATE TABLE IF NOT EXISTS api_tokens (          -- langlebige Zugangsschlüssel für Dienstkonten (users.auth_source='service'); nur der SHA-256-Hash wird gespeichert
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -262,8 +271,8 @@ CREATE TABLE IF NOT EXISTS api_tokens (          -- langlebige Zugangsschlüssel
     token_hash TEXT NOT NULL UNIQUE,
     prefix TEXT NOT NULL,                        -- erste Zeichen, nur zur Anzeige
     scope TEXT NOT NULL DEFAULT 'read' CHECK (scope IN ('read','write')),
-    absences INTEGER NOT NULL DEFAULT 0,         -- 1 = darf die Abwesenheiten aller Benutzer lesen (GET /api/absences, z. B. für Portwerk)
     project_ids TEXT NOT NULL DEFAULT '',        -- kommagetrennt; leer = alle Projekte, die das Konto sehen darf
+    absences INTEGER NOT NULL DEFAULT 0,         -- Freigabe „Abwesenheiten“: darf GET /api/absences (alle persönlichen Abwesenheiten) lesen
     expires_at TEXT,
     last_used_at TEXT,
     created_by TEXT NOT NULL DEFAULT '',
@@ -332,9 +341,6 @@ def _migrate(conn: sqlite3.Connection) -> None:
     ucols = {r[1] for r in conn.execute("PRAGMA table_info(users)")}
     if "email" not in ucols:
         conn.execute("ALTER TABLE users ADD COLUMN email TEXT NOT NULL DEFAULT ''")
-    atcols = {r[1] for r in conn.execute("PRAGMA table_info(api_tokens)")}
-    if atcols and "absences" not in atcols:   # Token darf die Abwesenheiten aller Benutzer lesen
-        conn.execute("ALTER TABLE api_tokens ADD COLUMN absences INTEGER NOT NULL DEFAULT 0")
     if "see_all" not in ucols:   # 1 = „Betrachter alle Projekte“ (nur zusammen mit Rolle viewer wirksam)
         conn.execute("ALTER TABLE users ADD COLUMN see_all INTEGER NOT NULL DEFAULT 0")
     if "lang" not in ucols:      # NULL = Standard (Deutsch)
@@ -396,6 +402,8 @@ def _migrate(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE tasks ADD COLUMN pool INTEGER NOT NULL DEFAULT 0")
     if "user_id" not in rcols:  # Verknüpfung Ressource <-> Benutzer (für „Übernehmen")
         conn.execute("ALTER TABLE resources ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE SET NULL")
+    if "absences" not in {r[1] for r in conn.execute("PRAGMA table_info(api_tokens)")}:     # Freigabe „Abwesenheiten“ (ab 0.15.0)
+        conn.execute("ALTER TABLE api_tokens ADD COLUMN absences INTEGER NOT NULL DEFAULT 0")
     if "baseline_cost" not in tcols:
         conn.execute("ALTER TABLE tasks ADD COLUMN baseline_cost REAL")
     # Projekte ohne Verantwortlichen: dem ersten Admin zuordnen

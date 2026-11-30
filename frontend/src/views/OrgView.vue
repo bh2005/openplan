@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Organigramme aller sichtbaren Projekte (für Vorgesetzte): Projekt wählen, anzeigen, als PNG/SVG/PDF exportieren.
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../lib/api'
 import type { Project, ProjectData } from '../lib/types'
@@ -22,8 +22,18 @@ async function load() {
   if (!pid.value) { data.value = null; return }
   try { data.value = await api.project(pid.value) } catch (e) { data.value = null; toast((e as Error).message, 'error') }
 }
+let timer: number | undefined
+async function refreshQuiet() {
+  if (document.hidden || !pid.value) return
+  try {
+    const d = await api.project(pid.value)
+    if (JSON.stringify(d) !== JSON.stringify(data.value)) data.value = d
+  } catch { /* offline: ignorieren */ }
+}
+onBeforeUnmount(() => window.clearInterval(timer))
 onMounted(async () => {
   state.data = null
+  timer = window.setInterval(refreshQuiet, 60000)
   try {
     projects.value = (await api.projects()).slice().sort((a, b) => a.name.localeCompare(b.name))
     const want = Number(route.query.p)

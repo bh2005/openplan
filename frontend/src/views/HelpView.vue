@@ -62,7 +62,7 @@ async function printAll() {
 .hv-side input { width: 100%; margin-bottom: 8px; }
 .grp { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--fg-dim); margin: 14px 0 4px; font-weight: 600; }
 .item { display: block; padding: 5px 8px; border-radius: 5px; color: var(--fg); text-decoration: none; font-size: 13px; }
-.item:hover { background: var(--row-sel); } .item.on { background: var(--accent); color: #fff; font-weight: 600; }
+.item:hover { background: var(--row-sel); } .item.on { background: var(--accent-emph); color: #fff; font-weight: 600; }
 .hit { display: flex; flex-direction: column; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding: 7px 4px; cursor: pointer; color: var(--fg); }
 .hit small, .dim { color: var(--fg-dim); }
 .print { margin-top: 18px; width: 100%; }

@@ -13,6 +13,7 @@ import AdminMail from '../components/AdminMail.vue'
 import AdminReports from '../components/AdminReports.vue'
 import AdminAudit from '../components/AdminAudit.vue'
 import AdminBackup from '../components/AdminBackup.vue'
+import MySessions from '../components/MySessions.vue'
 import AdminReminders from '../components/AdminReminders.vue'
 import AdminChangelog from '../components/AdminChangelog.vue'
 import { currentVersion } from '../content/changelog'
@@ -93,6 +94,7 @@ async function changePw() {
       <label class="chk"><input type="checkbox" v-model="prof.notify" /> {{ $t('E-Mails bei Zuteilungen und Reports erhalten') }}</label>
       <button class="primary">{{ $t('Speichern') }}</button>
     </form>
+    <MySessions />
 
     <template v-if="isAdmin">
       <nav class="tabs">

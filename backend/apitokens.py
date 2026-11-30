@@ -25,11 +25,7 @@ class TokenIn(BaseModel):
     scope: Literal["read", "write"] = "read"
     project_ids: List[int] = []                                  # leer = alle Projekte, die das Konto sehen darf
     expires_days: int = Field(365, ge=1, le=3650)
-    absences: bool = False                                       # darf die Abwesenheiten aller Benutzer lesen (GET /api/absences)
-
-
-class TokenPatch(BaseModel):
-    absences: bool
+    absences: bool = False                                       # Freigabe „Abwesenheiten“ (GET /api/absences, z. B. für Portwerk)
 
 
 def _row(r) -> dict:
@@ -63,16 +59,20 @@ def create_token(body: TokenIn, admin=Depends(require_admin), db=Depends(get_db,
                          (body.username, body.name, "service$" + secrets.token_hex(16), body.role)).lastrowid     # Hash ohne gültiges Format: Passwort-Login unmöglich
         audit.log(db, admin, "user.create", "%s (%s, service)" % (body.username, body.role))
     raw = TOKEN_PREFIX + secrets.token_urlsafe(30)
-    tid = db.execute("INSERT INTO api_tokens(user_id, name, token_hash, prefix, scope, absences, project_ids, expires_at, created_by) "
+    tid = db.execute("INSERT INTO api_tokens(user_id, name, token_hash, prefix, scope, project_ids, absences, expires_at, created_by) "
                      "VALUES (?,?,?,?,?,?,?, datetime('now', ?), ?)",
-                     (uid, body.name.strip(), hash_token(raw), raw[:len(TOKEN_PREFIX) + 6], body.scope, int(body.absences), ",".join(map(str, ids)),
+                     (uid, body.name.strip(), hash_token(raw), raw[:len(TOKEN_PREFIX) + 6], body.scope, ",".join(map(str, ids)), int(body.absences),
                       "+%d days" % body.expires_days, admin["username"])).lastrowid
-    audit.log(db, admin, "token.create", "%s: Konto %s, %s, %s, %d Tage" % (body.name.strip(), body.username, body.scope,
-                                                                         "Projekte " + ",".join(map(str, ids)) if ids else "alle Projekte", body.expires_days)
-              + (", Abwesenheiten" if body.absences else ""))
+    audit.log(db, admin, "token.create", "%s: Konto %s, %s, %s, %d Tage%s" % (body.name.strip(), body.username, body.scope,
+                                                                         "Projekte " + ",".join(map(str, ids)) if ids else "alle Projekte", body.expires_days,
+                                                                         ", Freigabe Abwesenheiten" if body.absences else ""))
     out = _row(db.execute(_SELECT + " WHERE t.id=?", (tid,)).fetchone())
     out["token"] = raw                    # einmalig – danach nicht mehr abrufbar
     return out
+
+
+class TokenPatch(BaseModel):
+    absences: bool
 
 
 @router.patch("/{tid}")

@@ -58,10 +58,12 @@ def label(u) -> str:
     return d or u["username"]
 
 
-def create_token(user_id: int, username: str, role: str, version: int = 0) -> str:
+def create_token(user_id: int, username: str, role: str, version: int = 0, sid: Optional[str] = None) -> str:
     now = int(time.time())
-    return jwt.encode({"sub": str(user_id), "name": username, "role": role, "tv": version,
-                       "iat": now, "exp": now + TOKEN_TTL_HOURS * 3600}, _secret(), algorithm="HS256")
+    claims = {"sub": str(user_id), "name": username, "role": role, "tv": version, "iat": now, "exp": now + TOKEN_TTL_HOURS * 3600}
+    if sid:
+        claims["sid"] = sid                  # Sitzungsliste (sessions.py); Tokens ohne sid stammen von vor 0.17.0
+    return jwt.encode(claims, _secret(), algorithm="HS256")
 
 
 TOKEN_PREFIX = "op_"                  # API-Tokens der Dienstkonten (JWTs beginnen nie so)
@@ -89,7 +91,7 @@ def _rate_ok(token_id: int) -> bool:
 
 def _token_user(request: Request, raw: str, db):
     """Anmeldung per API-Token: Benutzer = Dienstkonto, zusätzlich ``user['token']`` mit Umfang und Projektbeschränkung."""
-    row = db.execute("SELECT t.id AS tid, t.scope, t.absences, t.project_ids, t.last_used_at, "
+    row = db.execute("SELECT t.id AS tid, t.scope, t.project_ids, t.absences, t.last_used_at, "
                      "(t.expires_at IS NOT NULL AND t.expires_at <= datetime('now')) AS expired, "
                      "(t.last_used_at IS NULL OR t.last_used_at <= datetime('now', '-60 seconds')) AS stale, "
                      "u.auth_source, " + ", ".join("u." + c.strip() for c in _USER_COLS.split(",")) +
@@ -126,7 +128,14 @@ def current_user(request: Request, cred: Optional[HTTPAuthorizationCredentials] 
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Benutzer existiert nicht mehr")
     if int(data.get("tv", 0)) != row["token_version"]:       # Passwort geändert / Sitzungen beendet
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Sitzung beendet – bitte neu anmelden")
-    return dict(row)
+    out = dict(row)
+    sid = data.get("sid")
+    if sid:
+        import sessions
+        if not sessions.check(db, row["id"], sid):
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Sitzung beendet – bitte neu anmelden")
+        out["sid"] = sid
+    return out
 
 
 def require_editor(user=Depends(current_user)):

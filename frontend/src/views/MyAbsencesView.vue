@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Persönliche Abwesenheiten: einmal eintragen, gelten in allen Projekten, in denen du als Ressource geführt wirst.
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { api, type MyAbsence } from '../lib/api'
 import { ABSENCE_KINDS, kindIcon, kindLabel } from '../lib/absence'
 import { fmt, todayIso } from '../lib/dates'
@@ -15,7 +15,16 @@ const f = reactive(blank())
 async function run(fn: () => Promise<MyAbsence[]>) {
   try { items.value = await fn(); return true } catch (e) { toast((e as Error).message, 'error'); return false }
 }
-onMounted(async () => { state.data = null; await run(() => api.myAbsences()); loading.value = false })
+let timer: number | undefined
+async function refreshQuiet() {   // nicht während ein Eintrag bearbeitet wird
+  if (document.hidden || f.id) return
+  try {
+    const a = await api.myAbsences()
+    if (JSON.stringify(a) !== JSON.stringify(items.value)) items.value = a
+  } catch { /* offline: ignorieren */ }
+}
+onMounted(async () => { state.data = null; await run(() => api.myAbsences()); loading.value = false; timer = window.setInterval(refreshQuiet, 60000) })
+onBeforeUnmount(() => window.clearInterval(timer))
 
 async function save() {
   if (!f.start || !f.end) return toast(tr('Beginn und Ende angeben.'), 'error')

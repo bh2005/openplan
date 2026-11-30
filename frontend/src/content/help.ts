@@ -645,11 +645,14 @@ export const topicsDe: Topic[] = [
   <li>Voraussetzung (Compose): <code>./.env:/app/.env</code> einbinden (Datei gehört uid 10001), <code>ENV_FILE=/app/.env</code>, <code>ALLOW_SELF_RESTART=1</code> und <code>restart: unless-stopped</code>. Sonst steht im Bereich „Nicht aktiviert“.</li>
 </ul>
 <p class="help-tip">💡 Startet die Anwendung nach einer Änderung nicht mehr (z. B. falscher Port), auf dem Host die gesicherte Datei aus <code>data/env-backups/</code> nach <code>.env</code> kopieren und <code>docker compose up -d</code> ausführen.</p>
+<h3>Meine Anmeldungen</h3>
+<p>Unter <b>Verwaltung → Mein Konto</b> zeigt <b>Meine Anmeldungen</b> alle aktiven Sitzungen mit Gerät, IP-Adresse, Anmeldezeit und letzter Aktivität. <b>Beenden</b> meldet ein einzelnes Gerät ab (z. B. verlorenes Handy), <b>Alle anderen abmelden</b> lässt nur diese Sitzung bestehen. Ein Passwortwechsel beendet ebenfalls alle anderen Anmeldungen.</p>
 <h3>Backup</h3>
 <ul>
   <li><b>Jetzt sichern</b> erzeugt eine <code>.tar.gz</code> mit Datenbank (konsistent, auch im laufenden Betrieb) und allen Dokumenten. Passwörter und Schlüssel (JWT-Secret, TLS-Schlüssel) sind bewusst nicht enthalten.</li>
   <li><b>Automatisch:</b> täglich ab einer Uhrzeit, die letzten <i>n</i> Sicherungen bleiben. <b>Prüfen</b> öffnet das Archiv und führt eine Integritätsprüfung der Datenbank durch; <b>Herunterladen</b> holt sie zur externen Ablage.</li>
   <li><b>Wiederherstellen</b> geht nur offline per Kommandozeile (<code>python backup.py restore &lt;Datei&gt; --yes</code>, Anleitung im Bereich Backup). Die bisherigen Daten bleiben als <code>*.before-restore-…</code> erhalten.</li>
+  <li><b>Externe Sicherungsziele:</b> Nach jeder Sicherung (automatisch und manuell) legt OpenPlan sie zusätzlich auf den aktiven Zielen ab – <b>Verzeichnis</b> (NAS per NFS/SMB als Docker-Volume eingehängt), <b>S3</b> (auch MinIO/Ceph) oder <b>WebDAV</b>. Je Ziel bleiben die neuesten <i>n</i> Sicherungen. Optional wird vorher mit einer Passphrase verschlüsselt (AES-256-GCM, Endung <code>.enc</code>); <b>Testen</b> prüft Verbindung und Schreibrecht, <b>Extern ablegen</b> überträgt eine vorhandene Sicherung erneut. Ein Fehler an einem Ziel stört die Sicherung nie, er steht im Status und im Audit-Log. <b>Sicherungen → Auf den Server holen</b> legt eine Sicherung vom Ziel (entschlüsselt) in den Sicherungsordner; wiederhergestellt wird weiter offline per Kommandozeile.</li>
   <li>Tipp: <code>BACKUP_DIR</code> auf ein anderes Laufwerk legen und das Verzeichnis zusätzlich extern sichern.</li>
 </ul>
 <h3>Audit-Log</h3>
@@ -746,7 +749,7 @@ export const topicsDe: Topic[] = [
 </table>
 <p>Die Variable steht in der <code>.env</code> (Verwaltung → Server-Umgebung) und wirkt nach einem Neustart des Containers.</p>
 <h3>Zugang für Skripte: API-Tokens</h3>
-<p>Verwaltung → <b>API-Zugänge</b>: Name, Dienstkonto, Umfang (<b>nur lesen</b> oder <b>lesen und schreiben</b>), optional Projekte und Laufzeit. Das Token (<code>op_…</code>) wird <b>nur einmal</b> angezeigt. Das Dienstkonto hat keine Passwort-Anmeldung und muss im Projekt als Mitglied eingetragen sein. Ein Token lässt sich jederzeit widerrufen.</p>
+<p>Verwaltung → <b>API-Zugänge</b>: Name, Dienstkonto, Umfang (<b>nur lesen</b> oder <b>lesen und schreiben</b>), optional Projekte und Laufzeit. Das Token (<code>op_…</code>) wird <b>nur einmal</b> angezeigt. Das Dienstkonto hat keine Passwort-Anmeldung und muss im Projekt als Mitglied eingetragen sein. Mit der Freigabe <b>Abwesenheiten</b> darf ein Zugang die persönlichen Abwesenheiten aller Benutzer lesen (<code>GET /api/absences</code>, z. B. für Portwerk; Krankheit erscheint nur als „Sonstiges“, ohne Notiz). Ein Token lässt sich jederzeit widerrufen.</p>
 <pre>curl -H "Authorization: Bearer op_…" https://&lt;server&gt;/api/projects</pre>
 <h3>Webhooks und Rückmeldungen</h3>
 <ul>

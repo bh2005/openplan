@@ -129,11 +129,12 @@ prüft nur Token, Adresse und Projektzugriff (das nutzt der Testknopf).
 
 Ein Fehler beim Melden beeinflusst den AutoPatch-Job nie; das Ergebnis der letzten Meldung steht in den AutoPatch-Einstellungen unter „OpenPlan“.
 
+
 ## 7. Abwesenheiten aller Benutzer
 
 Für Systeme, die wissen müssen, wer abwesend ist, z. B. Portwerk: dort gelten die Abwesenheiten dann für die Benachrichtigung der Vertretung.
-Erlaubt nur für Administratoren und für API-Zugänge mit der Freigabe **„Abwesenheiten“**. Die Freigabe setzt man in der Verwaltung → API-Zugänge
-beim Anlegen oder später in der Liste (`PATCH /api/admin/tokens/{id}` mit `{"absences": true}`).
+Erlaubt nur für **API-Zugänge mit der Freigabe „Abwesenheiten“** (angemeldete Benutzer und Zugänge ohne Freigabe erhalten 403). Die Freigabe setzt man in der
+Verwaltung → API-Zugänge beim Anlegen oder später per Häkchen in der Liste (`PATCH /api/admin/tokens/{id}` mit `{"absences": true}`).
 
 ```bash
 curl -H "Authorization: Bearer $T" "https://…/api/absences?start=2026-12-01&end=2026-12-31"
@@ -142,3 +143,29 @@ curl -H "Authorization: Bearer $T" "https://…/api/absences?start=2026-12-01&en
 Antwort: `{"start", "end", "absences": [{"id", "username", "display_name", "email", "start_date", "end_date", "kind"}]}`.
 Es kommen nur die persönlichen Abwesenheiten (Mein Profil), die den Zeitraum berühren; ohne Angabe gilt heute bis +365 Tage, höchstens 800 Tage.
 Datenschutz: Die Antwort enthält keine Notiz, und `kind` ist `vacation`, `training` oder `other`, denn „Krank“ wird als `other` ausgegeben.
+
+## 8. Portwerk ↔ OpenPlan (Patchaufträge als Vorgänge)
+
+Portwerk (Planung von Verkabelung, Patchungen und Geräteeinbau) hängt seine **Patchaufträge** (`PA-0001` …) als Vorgänge in einen OpenPlan-Plan und gleicht Status und Fortschritt automatisch ab.
+
+**Einrichten**
+1. OpenPlan: Verwaltung → API-Zugänge → Zugang (Umfang `write`, Rolle `editor`, **nicht** auf Projekte beschränkt, wenn Portwerk neue Projekte anlegen soll), Dienstkonto in bestehenden Projekten als **Bearbeiter** eintragen.
+2. Portwerk: Verwaltung → **OpenPlan**: Adresse, Token `op_…`, „Verbindung testen“ (zeigt Dienstkonto und sichtbare Projekte), einschalten.
+3. Optional Rückrichtung: OpenPlan → Verwaltung → Webhooks → Ziel `https://<opp>/api/integrations/openplan/webhook`, Ereignis `task.status`; das Geheimnis `whsec_…` in Portwerk eintragen. Ereignisse des eigenen Dienstkontos werden dort ignoriert (keine Schleife).
+
+**Was Portwerk über die API tut** (nur die in diesem Dokument beschriebenen Endpunkte)
+- `GET /projects`, `GET /projects/{pid}` – Projekt und Vorgänge finden (Abschnitt „Patchaufträge (aus Portwerk)“ wird vorgeschlagen).
+- `POST /projects/{pid}/tasks` – Vorgang je Patchauftrag (Name `PA-… Titel`, Dauer und frühester Beginn aus dem Zeitraum des Auftrags).
+- `POST /tasks/{tid}/events` mit `system=portwerk`, `ref=PA-…`, `url=<Link zum Auftrag>` – Referenz und Rückmeldung in einem Schritt. Der Status hat in OpenPlan Vorrang vor dem Fortschritt, deshalb sendet Portwerk *entweder* `percent` *oder* `status`:
+
+| Patchauftrag | Rückmeldung an den Vorgang |
+|---|---|
+| Entwurf, eingereicht, freigegeben | `status: open` |
+| in Ausführung / ausgeführt / Nacharbeit | `percent` = erledigte Positionen in % (höchstens 99); bei 0 % `status: in_progress` |
+| bestätigt | `status: done` |
+| abgelehnt | `status: blocked`, Notiz „abgelehnt“ |
+
+- `POST /projects/wizard` mit `kind=patchpanel` – Projekt aus der Vorlage **Einbau Patchfelder / Verkabelung** (Planung, Beschaffung, Montage je Standort, Trunk und Patchung, Messung und Abnahme, Übergabe) samt Mitgliedern.
+- `GET /users/directory?q=` – OpenPlan-Benutzernamen der Beteiligten auflösen.
+- `GET /absences?start=YYYY-MM-DD&end=YYYY-MM-DD` (ab 0.15.0) – persönliche Abwesenheiten aller aktiven Benutzer, die sich mit dem Zeitraum überschneiden (Standard: ab heute ein Jahr, höchstens 800 Tage). **Nur mit einem API-Zugang, dem unter Verwaltung → API-Zugänge die Freigabe „Abwesenheiten“ gegeben wurde**; sonst 403. Antwort: `{"start", "end", "absences": [{"id", "username", "display_name", "email", "start_date", "end_date", "kind"}]}`, `kind` = `vacation` | `training` | `other` (Krankheit wird als `other` ausgegeben, Notizen werden nie geliefert). Portwerk ordnet über den Benutzernamen, sonst über die eindeutige E-Mail-Adresse zu.
+Ein Ausfall von OpenPlan stört den Patchauftrag nie; der Fehler steht am Auftrag, „Jetzt abgleichen“ holt den Abgleich nach.

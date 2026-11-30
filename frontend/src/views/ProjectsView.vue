@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { dfull, dname } from '../lib/people'
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, type DemoKind } from '../lib/api'
 import UserPicker from '../components/UserPicker.vue'
@@ -26,7 +26,17 @@ async function load() {
   try { projects.value = await api.projects() } catch (e) { toast((e as Error).message, 'error') }
   loading.value = false
 }
-onMounted(() => { state.data = null; load() })
+// Auto-Refresh: alle 60 s still nachladen (nur sichtbarer Tab, nicht während ein Dialog offen ist)
+let timer: number | undefined
+async function refreshQuiet() {
+  if (document.hidden || creating.value || wizard.value || demoBusy.value) return
+  try {
+    const p = await api.projects()
+    if (JSON.stringify(p) !== JSON.stringify(projects.value)) projects.value = p
+  } catch { /* offline: ignorieren */ }
+}
+onMounted(() => { state.data = null; load(); timer = window.setInterval(refreshQuiet, 60000) })
+onBeforeUnmount(() => window.clearInterval(timer))
 
 // ── Suchen & Filtern (im Browser; Auswahl wird pro Browser gemerkt) ──
 type Sort = 'updated' | 'name' | 'start' | 'finish'

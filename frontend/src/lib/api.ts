@@ -53,11 +53,18 @@ export interface EnvState {
   enabled: boolean; reason: string; path: string; writable?: boolean; restart_enabled: boolean; pending_restart: boolean; backup_dir: string; known: string[]
   entries: { key: string; secret: boolean; set: boolean; value: string | null }[]
 }
+export interface BackupTarget {
+  id: string; type: 'path' | 's3' | 'webdav'; type_label: string; name: string; enabled: boolean; keep: number; encrypt: boolean; verify_tls: boolean
+  path?: string; endpoint?: string; region?: string; bucket?: string; prefix?: string; url?: string; user?: string; access_key?: string
+  secret_key_set?: boolean; password_set?: boolean; passphrase_set?: boolean; path_style?: boolean; ca_pem?: string
+  last_at: number | null; last_ok: boolean | null; last_msg: string; last_name: string
+}
+export interface SessionInfo { id: string; device: string; ip: string; created_at: string; last_seen: string; current: boolean }
 export interface ApiToken {
   id: number; name: string; username: string; role: string; prefix: string; scope: 'read' | 'write'; project_ids: number[]; absences: boolean
   expires_at: string | null; expired: boolean; last_used_at: string | null; created_by: string; created_at: string
 }
-export interface ApiTokenIn { name: string; username: string; role: 'editor' | 'viewer'; scope: 'read' | 'write'; project_ids: number[]; expires_days: number; absences: boolean }
+export interface ApiTokenIn { name: string; username: string; role: 'editor' | 'viewer'; scope: 'read' | 'write'; project_ids: number[]; expires_days: number; absences?: boolean }
 export interface Webhook {
   id: number; name: string; url: string; events: string[]; project_id: number | null; enabled: boolean; created_by: string
   pending: number; failed: number; last_ok: string | null; secret?: string
@@ -151,6 +158,9 @@ export const api = {
   changePassword: (old_password: string, new_password: string) =>
     req<{ ok: boolean; token?: string }>('POST', '/api/auth/password', { old_password, new_password }),
   endSessions: (id: number) => req('POST', `/api/users/${id}/logout`),
+  mySessions: () => req<{ sessions: SessionInfo[] }>('GET', '/api/auth/sessions'),
+  endSession: (sid: string) => req<{ ok: boolean; sessions: SessionInfo[] }>('DELETE', `/api/auth/sessions/${encodeURIComponent(sid)}`),
+  logoutOtherSessions: () => req<{ ended: number; sessions: SessionInfo[] }>('POST', '/api/auth/sessions/logout-others', {}),
   setReportsTo: (rid: number, reports_to: number | null) => req<ProjectData>('PUT', `/api/resources/${rid}/reports-to`, { reports_to }),
   users: () => req<(User & { created_at: string; auth_source: string })[]>('GET', '/api/users'),
   createUser: (u: { username: string; display_name?: string; password?: string; role: string; source?: string; see_all?: boolean }) => req('POST', '/api/users', u),
@@ -252,8 +262,8 @@ export const api = {
   saveEnv: (entries: { key: string; value: string | null }[]) => req<EnvState>('PUT', '/api/admin/env', { entries }),
   apiTokens: () => req<ApiToken[]>('GET', '/api/admin/tokens'),
   createApiToken: (b: ApiTokenIn) => req<ApiToken & { token: string }>('POST', '/api/admin/tokens', b),
-  updateApiToken: (id: number, b: { absences: boolean }) => req<ApiToken>('PATCH', `/api/admin/tokens/${id}`, b),
   revokeApiToken: (id: number) => req<{ ok: boolean }>('DELETE', `/api/admin/tokens/${id}`),
+  updateApiToken: (id: number, b: { absences: boolean }) => req<ApiToken>('PATCH', `/api/admin/tokens/${id}`, b),
   taskRefs: (tid: number) => req<TaskRef[]>('GET', `/api/tasks/${tid}/refs`),
   putTaskRef: (tid: number, system: string, b: { ref: string; url: string }) => req<TaskRef & { changed: boolean }>('PUT', `/api/tasks/${tid}/refs/${encodeURIComponent(system)}`, b),
   deleteTaskRef: (tid: number, system: string) => req<{ ok: boolean; removed: boolean }>('DELETE', `/api/tasks/${tid}/refs/${encodeURIComponent(system)}`),
@@ -270,6 +280,14 @@ export const api = {
   verifyBackup: (n: string) => req<{ ok: boolean; message: string; counts?: Record<string, number>; files?: number }>('POST', `/api/admin/backup/${n}/verify`),
   downloadBackup: (n: string) => req<Blob>('GET', `/api/admin/backup/${n}/download`, undefined, true),
   deleteBackup: (n: string) => req<BackupState>('DELETE', `/api/admin/backup/${n}`),
+  backupTargets: () => req<{ types: Record<string, string>; items: BackupTarget[] }>('GET', '/api/admin/backup/targets'),
+  createBackupTarget: (b: Record<string, unknown>) => req<BackupTarget>('POST', '/api/admin/backup/targets', b),
+  updateBackupTarget: (id: string, b: Record<string, unknown>) => req<BackupTarget>('PUT', `/api/admin/backup/targets/${id}`, b),
+  deleteBackupTarget: (id: string) => req<{ ok: boolean }>('DELETE', `/api/admin/backup/targets/${id}`),
+  testBackupTarget: (id: string) => req<{ ok: boolean; message: string }>('POST', `/api/admin/backup/targets/${id}/test`, {}),
+  backupTargetItems: (id: string) => req<{ name: string; size: number; modified: number; encrypted: boolean }[]>('GET', `/api/admin/backup/targets/${id}/items`),
+  fetchBackupTarget: (id: string, name: string) => req<{ name: string; size: number }>('POST', `/api/admin/backup/targets/${id}/fetch`, { name }),
+  pushBackup: (n: string) => req<{ results: { target: string; ok: boolean; error?: string }[] }>('POST', `/api/admin/backup/${n}/push`, {}),
   reminderSettings: () => req<any>('GET', '/api/admin/settings/reminders'),
   saveReminderSettings: (s: Record<string, unknown>) => req<any>('PUT', '/api/admin/settings/reminders', s),
   runReminders: () => req<Record<string, number>>('POST', '/api/admin/reminders/run'),

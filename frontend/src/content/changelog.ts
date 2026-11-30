@@ -4,10 +4,60 @@ export interface Release { version: string; date: string; title: string; changes
 
 export const releases: Release[] = [
   {
-    version: '0.14.0', date: '2026-11-23', title: 'Anbindung Portwerk',
+    version: '0.17.5', date: '2026-11-30', title: 'Freigabe nachträglich ändern, Hessisch',
     changes: [
-      { kind: 'neu', text: 'Projektart „Einbau Patchfelder / Verkabelung“ im Assistenten „Neues Projekt“: Planung, Montage, Verlegen und Auflegen, Messung, Abschnitt „Patchaufträge (aus Portwerk)“ und Abnahme. Portwerk legt Projekte dieser Art über die API an und hängt seine Patchaufträge unter den Abschnitt.' },
-      { kind: 'neu', text: 'Externe Referenz „portwerk“: Rückmeldungen (POST /api/tasks/{id}/events) dürfen die Referenz portwerk: PA-… mit Link setzen; im Vorgang ist „portwerk“ als System auswählbar.' },
+      { kind: 'neu', text: 'Verwaltung → API-Zugänge: Die Freigabe „Abwesenheiten“ lässt sich jetzt nachträglich per Häkchen in der Liste setzen oder entziehen (neu: PATCH /api/admin/tokens/{id}); Umfang und Projekte bleiben unverändert, die Änderung steht im Audit-Log.' },
+      { kind: 'neu', text: 'Kleine hessische Note: „Ferdisch! ✓“, wenn etwas auf erledigt gesetzt wird, und das Motto „hammersbald?“ an der Anmeldung und in der Kopfzeile.' },
+      { kind: 'behoben', text: 'Test der API-Dokumentation hing vom gebauten Frontend ab und schlug dann fälschlich an.' },
+    ],
+  },
+  {
+    version: '0.17.4', date: '2026-11-25', title: 'Auto-Refresh für Listen',
+    changes: [
+      { kind: 'neu', text: 'Projektliste, Organigramm und „Meine Abwesenheiten“ laden sich alle 60 Sekunden still nach (nur bei sichtbarem Tab). Offene Dialoge und Eingaben bleiben unberührt, die Ansicht ändert sich nur, wenn sich wirklich etwas geändert hat. Das Projektfenster aktualisierte sich bereits live.' },
+    ],
+  },
+  {
+    version: '0.17.3', date: '2026-11-25', title: 'Light Mode in Graustufen',
+    changes: [
+      { kind: 'verbessert', text: 'Light Mode: statt reinem Weiß jetzt Graustufen (hellgrauer Hintergrund, etwas dunklere Kopfzeilen, Rahmen und Eingabefelder) – augenfreundlicher. Dark Mode, Gantt-Farben und Exporte/Ausdrucke bleiben unverändert.' },
+    ],
+  },
+  {
+    version: '0.17.2', date: '2026-11-25', title: 'Dark Mode „Soft Dark“',
+    changes: [
+      { kind: 'verbessert', text: 'Dark Mode: neue, weichere Farben nach dem Vorbild von GitHub „Dark dimmed“ (mittleres Grau statt Blauschwarz, geringerer Kontrast, blauer Akzent). Primärbuttons nutzen im Dark Mode ein dunkleres Blau, damit die weiße Schrift gut lesbar bleibt. Die Gantt-Farben bleiben unverändert.' },
+    ],
+  },
+  {
+    version: '0.17.1', date: '2026-11-25', title: 'Dark Mode wie Portwerk',
+    changes: [
+      { kind: 'verbessert', text: 'Dark Mode: neue Farben wie in Portwerk (Slate-Töne: dunkelblauer Seitenhintergrund, hellere Kopfzeilen und Karten, Eingabefelder und Rahmen in Slate-700, Akzent in Blau). Die Gantt-Farben bleiben unverändert.' },
+    ],
+  },
+  {
+    version: '0.17.0', date: '2026-11-25', title: 'Sitzungsliste',
+    changes: [
+      { kind: 'neu', text: 'Mein Konto → „Meine Anmeldungen“: alle aktiven Sitzungen mit Gerät, IP, Anmeldezeit und letzter Aktivität. Einzelne Anmeldungen beenden (z. B. verlorenes Handy) oder alle anderen abmelden; beendete Sitzungen werden beim nächsten Aufruf abgewiesen. Passwortwechsel, Passwort-Reset und „Sitzungen beenden“ (Administrator) beenden alle Sitzungen des Benutzers. Bereits ausgestellte Tokens bleiben bis zu ihrem Ablauf gültig, erscheinen aber nicht in der Liste.' },
+    ],
+  },
+  {
+    version: '0.16.0', date: '2026-11-25', title: 'Externe Sicherungsziele',
+    changes: [
+      { kind: 'neu', text: 'Backup: externe Sicherungsziele wie in Portwerk – Verzeichnis (NAS/NFS/SMB als Docker-Volume), S3/S3-kompatibel und WebDAV. Nach jeder automatischen und manuellen Sicherung werden die aktiven Ziele bedient (je Ziel die neuesten n behalten), optional mit Passphrase verschlüsselt (AES-256-GCM). Ziele testen, Sicherungen auf dem Ziel ansehen, vorhandene Sicherungen erneut ablegen und vom Ziel zurück auf den Server holen (Wiederherstellung bleibt offline). Fehler an einem Ziel stören die Sicherung nicht und stehen im Status und im Audit-Log.' },
+    ],
+  },
+  {
+    version: '0.15.0', date: '2026-11-25', title: 'Abwesenheiten für Portwerk',
+    changes: [
+      { kind: 'neu', text: 'API-Zugänge: neue Freigabe „Abwesenheiten“. Ein Zugang mit dieser Freigabe darf über GET /api/absences?start=&end= die persönlichen Abwesenheiten aller Benutzer lesen (Benutzername, E-Mail, Zeitraum, Art). Portwerk übernimmt sie stündlich als Abwesenheiten seiner Benutzer. Krankheit wird als „Sonstiges“ ausgegeben, Notizen nie; Zugänge ohne Freigabe und angemeldete Benutzer bekommen 403.' },
+    ],
+  },
+  {
+    version: '0.14.0', date: '2026-11-20', title: 'Projektvorlage Einbau Patchfelder, Anbindung Portwerk',
+    changes: [
+      { kind: 'neu', text: 'Neue Projektart „Einbau Patchfelder / Verkabelung“ im Assistenten „Neues Projekt“: Planung (Bestandsaufnahme, Patchkonzept, Freigabe), Beschaffung, Montage je Standort, Trunk-Verkabelung und Patchung, Messung und Abnahme, Rückbau und Übergabe – mit Gates. Der Abschnitt „Patchaufträge (aus Portwerk)“ nimmt je Patchauftrag einen Vorgang auf.' },
+      { kind: 'neu', text: 'Externe Referenzen und Rückmeldungen (API): neues System „portwerk“. Portwerk legt Vorgänge für Patchaufträge an, verknüpft sie per Referenz (PA-Nummer mit Link) und meldet Status und Fortschritt über den Rückkanal.' },
     ],
   },
   {

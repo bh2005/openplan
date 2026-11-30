@@ -3,11 +3,13 @@ import { onMounted, reactive, ref } from 'vue'
 import { api } from '../lib/api'
 import { toast } from '../lib/store'
 import type { BackupState } from '../lib/types'
+import BackupTargets from './BackupTargets.vue'
 import { t as tr, locale } from '../lib/i18n'
 
 const st = ref<BackupState | null>(null)
 const f = reactive({ enabled: false, hour: 2, keep: 14 })
 const busy = ref(false)
+const targets = ref<InstanceType<typeof BackupTargets> | null>(null)
 const checks = reactive<Record<string, { ok: boolean; message: string; counts?: Record<string, number>; files?: number }>>({})
 
 function fill(s: BackupState) { st.value = s; Object.assign(f, s.settings) }
@@ -21,6 +23,10 @@ async function verify(name: string) { try { checks[name] = await api.verifyBacku
 async function download(name: string) {
   try { const b = await api.downloadBackup(name); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); URL.revokeObjectURL(a.href) } catch (e) { toast((e as Error).message, 'error') }
 }
+async function push(name: string) {
+  try { const r = await api.pushBackup(name); const bad = r.results.filter(x => !x.ok); toast(bad.length ? bad.map(x => x.target + ': ' + x.error).join('; ') : tr('Auf {1} Ziel(e) übertragen', { 1: r.results.length }), bad.length ? 'error' : undefined); await targets.value?.load() } catch (e) { toast((e as Error).message, 'error') }
+}
+async function onFetched() { try { fill(await api.backupState()) } catch { /* Liste bleibt */ } }
 async function del(name: string) { if (confirm(tr('Sicherung {1} löschen?', { 1: name }))) { try { fill(await api.deleteBackup(name)) } catch (e) { toast((e as Error).message, 'error') } } }
 const size = (n: number) => (n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB')
 const when = (s: string) => new Date(s).toLocaleString(locale())
@@ -46,13 +52,15 @@ const when = (s: string) => new Date(s).toLocaleString(locale())
       <tbody>
         <template v-for="b in st.backups" :key="b.name">
           <tr><td><code>{{ b.name }}</code></td><td>{{ when(b.created) }}</td><td>{{ size(b.size) }}</td>
-            <td class="act"><button @click="verify(b.name)">{{ $t('Prüfen') }}</button> <button @click="download(b.name)">{{ $t('Herunterladen') }}</button> <button class="danger" @click="del(b.name)">×</button></td></tr>
+            <td class="act"><button @click="verify(b.name)">{{ $t('Prüfen') }}</button> <button @click="download(b.name)">{{ $t('Herunterladen') }}</button> <button @click="push(b.name)">{{ $t('Extern ablegen') }}</button> <button class="danger" @click="del(b.name)">×</button></td></tr>
           <tr v-if="checks[b.name]"><td colspan="4" :class="checks[b.name].ok ? 'ok' : 'bad'">
             {{ checks[b.name].ok ? '✓' : '✗' }} {{ checks[b.name].message }}<template v-if="checks[b.name].counts"> {{ $t('– {1} Benutzer, {2} Projekte, {3} Vorgänge, {4} Dateien', { 1: checks[b.name].counts!.users, 2: checks[b.name].counts!.projects, 3: checks[b.name].counts!.tasks, 4: checks[b.name].files }) }}</template></td></tr>
         </template>
       </tbody>
     </table>
     <p v-else class="dim">{{ $t('Noch keine Sicherung vorhanden.') }}</p>
+
+    <BackupTargets ref="targets" @fetched="onFetched" />
 
     <details class="hint"><summary>{{ $t('Wiederherstellen') }}</summary>
       <p>{{ $t('Aus Sicherheitsgründen nur offline (Container stoppen), z. B.:') }}</p>

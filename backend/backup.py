@@ -205,6 +205,8 @@ def run_scheduled(now: Optional[dt.datetime] = None) -> Optional[Dict[str, Any]]
             return None
         res = create("automatisch")
         res["pruned"] = prune(int(s["keep"]))
+        import backup_targets
+        backup_targets.push_all(BACKUP_DIR / res["name"])             # externe Ziele (Fehler stehen im Status der Ziele)
         import audit
         audit.log(db, "system", "backup.auto", "%s (%d Bytes)" % (res["name"], res["size"]))
         db.commit()

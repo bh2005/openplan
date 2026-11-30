@@ -86,11 +86,14 @@ export const helpEnC: Record<string, HelpText> = {
   <li>Prerequisite (Compose): mount <code>./.env:/app/.env</code> (file owned by uid 10001), <code>ENV_FILE=/app/.env</code>, <code>ALLOW_SELF_RESTART=1</code> and <code>restart: unless-stopped</code>. Otherwise the area says “Not enabled”.</li>
 </ul>
 <p class="help-tip">💡 If the application no longer starts after a change (e.g. wrong port), copy the backed-up file from <code>data/env-backups/</code> to <code>.env</code> on the host and run <code>docker compose up -d</code>.</p>
+<h3>My sign-ins</h3>
+<p>Under <b>Administration → My account</b>, <b>My sign-ins</b> lists all active sessions with device, IP address, sign-in time and last activity. <b>End</b> signs out a single device (e.g. a lost phone), <b>Sign out all others</b> keeps only this session. Changing the password also ends all other sign-ins.</p>
 <h3>Backup</h3>
 <ul>
   <li><b>Back up now</b> creates a <code>.tar.gz</code> with the database (consistent, even while running) and all documents. Passwords and keys (JWT secret, TLS key) are deliberately not included.</li>
   <li><b>Automatic:</b> daily from a given time, the last <i>n</i> backups are kept. <b>Verify</b> opens the archive and performs an integrity check of the database; <b>Download</b> fetches it for external storage.</li>
   <li><b>Restore</b> is only possible offline via the command line (<code>python backup.py restore &lt;file&gt; --yes</code>, instructions in the Backup area). The previous data remains as <code>*.before-restore-…</code>.</li>
+  <li><b>External backup targets:</b> after every backup (automatic and manual) OpenPlan also stores it on the active targets – <b>directory</b> (NAS mounted via NFS/SMB as a Docker volume), <b>S3</b> (also MinIO/Ceph) or <b>WebDAV</b>. Each target keeps the newest <i>n</i> backups. Optionally it is encrypted first with a passphrase (AES-256-GCM, extension <code>.enc</code>); <b>Test</b> checks connection and write access, <b>Store externally</b> transfers an existing backup again. An error at one target never disturbs the backup; it shows in the status and the audit log. <b>Backups → Fetch to server</b> puts a backup from the target (decrypted) into the backup folder; restoring still happens offline via the command line.</li>
   <li>Tip: put <code>BACKUP_DIR</code> on another drive and additionally back up the directory externally.</li>
 </ul>
 <h3>Audit log</h3>
@@ -185,7 +188,7 @@ export const helpEnC: Record<string, HelpText> = {
 </table>
 <p>The variable lives in the <code>.env</code> (Administration → Server environment) and takes effect after a container restart.</p>
 <h3>Access for scripts: API tokens</h3>
-<p>Administration → <b>API access</b>: name, service account, scope (<b>read only</b> or <b>read and write</b>), optionally projects and validity. The token (<code>op_…</code>) is shown <b>only once</b>. The service account has no password login and must be a member of the project. A token can be revoked at any time.</p>
+<p>Administration → <b>API access</b>: name, service account, scope (<b>read only</b> or <b>read and write</b>), optionally projects and validity. The token (<code>op_…</code>) is shown <b>only once</b>. The service account has no password login and must be a member of the project. With the <b>Absences</b> release an access may read the personal absences of all users (<code>GET /api/absences</code>, e.g. for Portwerk; sick leave only appears as “Other”, without a note). A token can be revoked at any time.</p>
 <pre>curl -H "Authorization: Bearer op_…" https://&lt;server&gt;/api/projects</pre>
 <h3>Webhooks and callbacks</h3>
 <ul>

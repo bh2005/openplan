@@ -130,3 +130,16 @@ def test_last_used_and_rate_limit(c, monkeypatch):
 def test_jwt_still_works_and_bad_jwt_rejected(c):
     assert c.get("/api/auth/me").status_code == 200
     assert _client("kein.gueltiges.jwt").get("/api/auth/me").status_code == 401
+
+def test_absences_release_can_be_changed_afterwards(c):
+    """Die Freigabe „Abwesenheiten“ lässt sich nachträglich ändern (PATCH); Umfang und Projekte bleiben unverändert."""
+    r = c.post("/api/admin/tokens", json={"name": "Portwerk", "username": "svc_pw_patch", "role": "viewer", "scope": "read", "expires_days": 30})
+    assert r.status_code == 201, r.text
+    tid = r.json()["id"]
+    assert r.json()["absences"] is False
+    up = c.patch("/api/admin/tokens/%d" % tid, json={"absences": True})
+    assert up.status_code == 200 and up.json()["absences"] is True and up.json()["scope"] == "read"
+    assert next(t for t in c.get("/api/admin/tokens").json() if t["id"] == tid)["absences"] is True
+    assert c.patch("/api/admin/tokens/%d" % tid, json={"absences": False}).json()["absences"] is False
+    assert c.patch("/api/admin/tokens/999999", json={"absences": True}).status_code == 404
+    assert c.patch("/api/admin/tokens/%d" % tid, json={}).status_code == 422
