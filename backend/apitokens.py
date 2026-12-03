@@ -25,7 +25,7 @@ class TokenIn(BaseModel):
     scope: Literal["read", "write"] = "read"
     project_ids: List[int] = []                                  # leer = alle Projekte, die das Konto sehen darf
     expires_days: int = Field(365, ge=1, le=3650)
-    absences: bool = False                                       # Freigabe „Abwesenheiten“ (GET /api/absences, z. B. für Portwerk)
+    absences: bool = False                                       # Freigabe „Abwesenheiten“ (GET /api/absences, z. B. für Strippenwerk)
 
 
 def _row(r) -> dict:

@@ -1,4 +1,4 @@
-"""Abwesenheits-Feed für Fremdsysteme (Portwerk): ``GET /api/absences?start=&end=``.
+"""Abwesenheits-Feed für Fremdsysteme (Strippenwerk): ``GET /api/absences?start=&end=``.
 
 Liefert die persönlichen Abwesenheiten (``user_absences``) aller aktiven Benutzer, die sich mit dem Zeitraum überschneiden. Nur mit einem
 API-Token, dem in Verwaltung → API-Zugänge die Freigabe „Abwesenheiten“ gegeben wurde (``api_tokens.absences``); angemeldete Benutzer und

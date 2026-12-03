@@ -133,7 +133,7 @@ def test_jwt_still_works_and_bad_jwt_rejected(c):
 
 def test_absences_release_can_be_changed_afterwards(c):
     """Die Freigabe „Abwesenheiten“ lässt sich nachträglich ändern (PATCH); Umfang und Projekte bleiben unverändert."""
-    r = c.post("/api/admin/tokens", json={"name": "Portwerk", "username": "svc_pw_patch", "role": "viewer", "scope": "read", "expires_days": 30})
+    r = c.post("/api/admin/tokens", json={"name": "Strippenwerk", "username": "svc_pw_patch", "role": "viewer", "scope": "read", "expires_days": 30})
     assert r.status_code == 201, r.text
     tid = r.json()["id"]
     assert r.json()["absences"] is False

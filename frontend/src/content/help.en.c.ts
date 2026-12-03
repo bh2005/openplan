@@ -188,7 +188,7 @@ export const helpEnC: Record<string, HelpText> = {
 </table>
 <p>The variable lives in the <code>.env</code> (Administration → Server environment) and takes effect after a container restart.</p>
 <h3>Access for scripts: API tokens</h3>
-<p>Administration → <b>API access</b>: name, service account, scope (<b>read only</b> or <b>read and write</b>), optionally projects and validity. The token (<code>op_…</code>) is shown <b>only once</b>. The service account has no password login and must be a member of the project. With the <b>Absences</b> release an access may read the personal absences of all users (<code>GET /api/absences</code>, e.g. for Portwerk; sick leave only appears as “Other”, without a note). A token can be revoked at any time.</p>
+<p>Administration → <b>API access</b>: name, service account, scope (<b>read only</b> or <b>read and write</b>), optionally projects and validity. The token (<code>op_…</code>) is shown <b>only once</b>. The service account has no password login and must be a member of the project. With the <b>Absences</b> release an access may read the personal absences of all users (<code>GET /api/absences</code>, e.g. for Strippenwerk; sick leave only appears as “Other”, without a note). A token can be revoked at any time.</p>
 <pre>curl -H "Authorization: Bearer op_…" https://&lt;server&gt;/api/projects</pre>
 <h3>Webhooks and callbacks</h3>
 <ul>
