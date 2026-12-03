@@ -1,4 +1,4 @@
-"""Externe Sicherungsziele: Sicherungen zusätzlich außerhalb des Servers ablegen (wie in Portwerk).
+"""Externe Sicherungsziele: Sicherungen zusätzlich außerhalb des Servers ablegen (wie in Strippenwerk).
 
 Typen
   * ``path``   – Verzeichnis im Container, z. B. ein eingehängtes NAS-Share (NFS/SMB wird auf dem Host als Docker-Volume eingehängt)

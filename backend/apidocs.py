@@ -149,7 +149,7 @@ SUMMARIES: Dict[str, str] = {
     "POST /api/projects/{pid}/absences": "Abwesenheit einer Ressource anlegen",
     "PUT /api/absences/{aid}": "Abwesenheit ändern",
     "DELETE /api/absences/{aid}": "Abwesenheit löschen",
-    "GET /api/absences": "Persönliche Abwesenheiten aller Benutzer (nur mit API-Zugang mit Freigabe „Abwesenheiten“; für Portwerk)",
+    "GET /api/absences": "Persönliche Abwesenheiten aller Benutzer (nur mit API-Zugang mit Freigabe „Abwesenheiten“; für Strippenwerk)",
     "GET /api/auth/sessions": "Meine aktiven Anmeldungen (Gerät, IP, zuletzt aktiv)",
     "POST /api/auth/sessions/logout-others": "Alle meine anderen Anmeldungen beenden",
     "DELETE /api/auth/sessions/{sid}": "Eine meiner Anmeldungen beenden",

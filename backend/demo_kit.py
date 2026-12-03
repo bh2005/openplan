@@ -358,21 +358,21 @@ def _network(k: "Kit") -> None:
 
 
 def _patchpanel(k: "Kit") -> None:
-    """Einbau von Patchfeldern / strukturierte Verkabelung (Struktur). Die Patchaufträge und Arbeitslisten kommen aus Portwerk:
-    Unter „Patchaufträge (aus Portwerk)“ legt Portwerk je Auftrag einen Vorgang an (externe Referenz ``portwerk``);
-    Vertrag mit Portwerk: ein Sammelvorgang, dessen Name „Portwerk“ enthält."""
+    """Einbau von Patchfeldern / strukturierte Verkabelung (Struktur). Die Patchaufträge und Arbeitslisten kommen aus Strippenwerk:
+    Unter „Patchaufträge (aus Strippenwerk)“ legt Strippenwerk je Auftrag einen Vorgang an (externe Referenz ``portwerk``);
+    Vertrag mit Strippenwerk: ein Sammelvorgang, dessen Name „Strippenwerk“ enthält."""
     t = k.task
     t("P1", "Projektmanagement", "Project management")
     t("pm1", "Kickoff & Projektplanung", "Kick-off & project planning", 2, "P1")
     t("pm2", "Projektsteuerung & Statusmeetings", "Project control & status meetings", 40, "P1", (), ["pm1"])
     t("P2", "Planung & Vorbereitung", "Planning & preparation")
     t("k1", "Bestandsaufnahme Racks, Kabelwege und Patchfelder (freie HE, freie Ports)", "Inventory of racks, cable routes and patch panels (free rack units, free ports)", 4, "P2", (), ["pm1"],
-      notes=("Bestand in Portwerk pflegen bzw. importieren (Standorte, Racks, Geräte).", "Maintain or import the inventory in Portwerk (sites, racks, devices)."))
+      notes=("Bestand in Strippenwerk pflegen bzw. importieren (Standorte, Racks, Geräte).", "Maintain or import the inventory in Strippenwerk (sites, racks, devices)."))
     t("k2", "Patchkonzept: Port-Plan, Kabelnummern-Schema, Kabelarten", "Patching concept: port plan, cable numbering scheme, cable types", 4, "P2", (), ["k1"])
     t("k3", "Kabelwege, Brandschutz und Genehmigungen klären", "Clarify cable routes, fire protection and permits", 3, "P2", (), ["k1"])
     t("k4", "Zutritt und Wartungsfenster für Technikräume abstimmen", "Agree access and maintenance windows for technical rooms", 3, "P2", (), ["k2"])
     t("k5", "Freigabe Konzept (Gate 1)", "Design approval (Gate 1)", 0, "P2", (), ["k2", "k3", "k4"])
-    t("k6", "Patchaufträge in Portwerk planen und freigeben", "Plan and approve patch orders in Portwerk", 3, "P2", (), ["k5"],
+    t("k6", "Patchaufträge in Strippenwerk planen und freigeben", "Plan and approve patch orders in Strippenwerk", 3, "P2", (), ["k5"],
       notes=("Je Standort ein Auftrag „Einbau Patchfeld“ und ein Auftrag „Verkabelung“ (Massenverkabelung als Arbeitsliste).", "One order \"install patch panel\" per site and one order \"cabling\" (bulk cabling as a work list)."))
     t("P3", "Beschaffung & Logistik", "Procurement & logistics")
     t("b1", "Bestellung Patchfelder, Kabel und Zubehör (Kabelführung, Blindblenden, Beschriftung)", "Order patch panels, cables and accessories (cable guides, blanking panels, labels)", 4, "P3", (), ["k5"])
@@ -390,15 +390,15 @@ def _patchpanel(k: "Kit") -> None:
     t("L", "Verbindung & Patchung", "Link & patching")
     t("l1", "Trunkkabel zwischen den Patchfeldern verlegen", "Lay the trunk cable between the patch panels", 4, "L", (), ["s13", "s23"])
     t("l2", "Kabel auflegen (Terminierung) und beschriften", "Terminate and label the cables", 2, "L", (), ["l1"])
-    t("W", "Patchaufträge (aus Portwerk)", "Patch orders (from Portwerk)", 0, "L")
-    t("w1", "Patchaufträge hier anhängen (je Auftrag ein Vorgang, Referenz „portwerk“)", "Attach patch orders here (one task per order, reference \"portwerk\")", 3, "W", (), ["l2"],
-      notes=("Portwerk legt hier je Patchauftrag einen Vorgang an und gleicht Status und Fortschritt automatisch ab. Diesen Platzhalter danach löschen oder als Sammelposten nutzen.",
-             "Portwerk creates one task per patch order here and syncs status and progress automatically. Delete this placeholder afterwards or use it as a catch-all item."))
+    t("W", "Patchaufträge (aus Strippenwerk)", "Patch orders (from Strippenwerk)", 0, "L")
+    t("w1", "Patchaufträge hier anhängen (je Auftrag ein Vorgang, Referenz „strippenwerk“)", "Attach patch orders here (one task per order, reference \"portwerk\")", 3, "W", (), ["l2"],
+      notes=("Strippenwerk legt hier je Patchauftrag einen Vorgang an und gleicht Status und Fortschritt automatisch ab. Diesen Platzhalter danach löschen oder als Sammelposten nutzen.",
+             "Strippenwerk creates one task per patch order here and syncs status and progress automatically. Delete this placeholder afterwards or use it as a catch-all item."))
     t("P5", "Messung & Abnahme", "Testing & acceptance")
     t("m1", "Kupfermessung (Permanent Link/Channel, Klasse EA)", "Copper certification (permanent link/channel, class EA)", 3, "P5", (), ["W"])
     t("m2", "LWL-Dämpfungsmessung / OTDR", "Fibre loss test / OTDR", 2, "P5", (), ["W"])
     t("m3", "Messprotokolle prüfen & Mängel beseitigen", "Review test reports & fix defects", 3, "P5", (), ["m1", "m2"])
-    t("m4", "Bestand in Portwerk bestätigen (Aufträge „bestätigt“)", "Confirm the inventory in Portwerk (orders \"confirmed\")", 1, "P5", (), ["m3"])
+    t("m4", "Bestand in Strippenwerk bestätigen (Aufträge „bestätigt“)", "Confirm the inventory in Strippenwerk (orders \"confirmed\")", 1, "P5", (), ["m3"])
     t("m5", "Abnahme (Gate 2)", "Acceptance (Gate 2)", 0, "P5", (), ["m4"])
     t("P6", "Abschluss & Übergabe", "Closure & handover")
     t("a1", "Rückbau Altpatches und Entsorgung", "Dismantle old patching and dispose", 3, "P6", (), ["m5"])

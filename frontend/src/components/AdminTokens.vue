@@ -69,7 +69,7 @@ const example = computed(() => `curl -H "Authorization: Bearer ${fresh.value?.to
           <select v-model="f.role"><option value="editor">editor</option><option value="viewer">viewer</option></select>
         </label>
         <label>{{ $t('Laufzeit (Tage)') }}<input v-model.number="f.expires_days" type="number" min="1" max="3650" required /></label>
-        <label class="chk wide"><input v-model="f.absences" type="checkbox" /> {{ $t('Freigabe „Abwesenheiten“: darf die persönlichen Abwesenheiten aller Benutzer lesen (z. B. für Portwerk)') }}</label>
+        <label class="chk wide"><input v-model="f.absences" type="checkbox" /> {{ $t('Freigabe „Abwesenheiten“: darf die persönlichen Abwesenheiten aller Benutzer lesen (z. B. für Strippenwerk)') }}</label>
         <label class="wide">{{ $t('Projekte (leer = alle des Kontos)') }}
           <select v-model="f.project_ids" multiple size="4"><option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option></select>
         </label>

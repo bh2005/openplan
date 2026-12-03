@@ -4,6 +4,12 @@ export interface Release { version: string; date: string; title: string; changes
 
 export const releases: Release[] = [
   {
+    version: '0.17.6', date: '2026-12-03', title: 'Portwerk heißt Strippenwerk',
+    changes: [
+      { kind: 'verbessert', text: 'Neuer Name des Patchplanungs-Werkzeugs: Strippenwerk (früher Portwerk) in Oberfläche, Hilfe und der Projektvorlage „Einbau Patchfelder / Verkabelung“. Externe Referenzen nehmen das System „strippenwerk“ an; vorhandene Referenzen „portwerk“ bleiben gültig.' },
+    ],
+  },
+  {
     version: '0.17.5', date: '2026-11-30', title: 'Freigabe nachträglich ändern, Hessisch',
     changes: [
       { kind: 'neu', text: 'Verwaltung → API-Zugänge: Die Freigabe „Abwesenheiten“ lässt sich jetzt nachträglich per Häkchen in der Liste setzen oder entziehen (neu: PATCH /api/admin/tokens/{id}); Umfang und Projekte bleiben unverändert, die Änderung steht im Audit-Log.' },

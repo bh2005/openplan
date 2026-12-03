@@ -132,7 +132,7 @@ Ein Fehler beim Melden beeinflusst den AutoPatch-Job nie; das Ergebnis der letzt
 
 ## 7. Abwesenheiten aller Benutzer
 
-Für Systeme, die wissen müssen, wer abwesend ist, z. B. Portwerk: dort gelten die Abwesenheiten dann für die Benachrichtigung der Vertretung.
+Für Systeme, die wissen müssen, wer abwesend ist, z. B. Strippenwerk: dort gelten die Abwesenheiten dann für die Benachrichtigung der Vertretung.
 Erlaubt nur für **API-Zugänge mit der Freigabe „Abwesenheiten“** (angemeldete Benutzer und Zugänge ohne Freigabe erhalten 403). Die Freigabe setzt man in der
 Verwaltung → API-Zugänge beim Anlegen oder später per Häkchen in der Liste (`PATCH /api/admin/tokens/{id}` mit `{"absences": true}`).
 
@@ -144,19 +144,19 @@ Antwort: `{"start", "end", "absences": [{"id", "username", "display_name", "emai
 Es kommen nur die persönlichen Abwesenheiten (Mein Profil), die den Zeitraum berühren; ohne Angabe gilt heute bis +365 Tage, höchstens 800 Tage.
 Datenschutz: Die Antwort enthält keine Notiz, und `kind` ist `vacation`, `training` oder `other`, denn „Krank“ wird als `other` ausgegeben.
 
-## 8. Portwerk ↔ OpenPlan (Patchaufträge als Vorgänge)
+## 8. Strippenwerk ↔ OpenPlan (Patchaufträge als Vorgänge)
 
-Portwerk (Planung von Verkabelung, Patchungen und Geräteeinbau) hängt seine **Patchaufträge** (`PA-0001` …) als Vorgänge in einen OpenPlan-Plan und gleicht Status und Fortschritt automatisch ab.
+Strippenwerk (Planung von Verkabelung, Patchungen und Geräteeinbau) hängt seine **Patchaufträge** (`PA-0001` …) als Vorgänge in einen OpenPlan-Plan und gleicht Status und Fortschritt automatisch ab.
 
 **Einrichten**
-1. OpenPlan: Verwaltung → API-Zugänge → Zugang (Umfang `write`, Rolle `editor`, **nicht** auf Projekte beschränkt, wenn Portwerk neue Projekte anlegen soll), Dienstkonto in bestehenden Projekten als **Bearbeiter** eintragen.
-2. Portwerk: Verwaltung → **OpenPlan**: Adresse, Token `op_…`, „Verbindung testen“ (zeigt Dienstkonto und sichtbare Projekte), einschalten.
-3. Optional Rückrichtung: OpenPlan → Verwaltung → Webhooks → Ziel `https://<opp>/api/integrations/openplan/webhook`, Ereignis `task.status`; das Geheimnis `whsec_…` in Portwerk eintragen. Ereignisse des eigenen Dienstkontos werden dort ignoriert (keine Schleife).
+1. OpenPlan: Verwaltung → API-Zugänge → Zugang (Umfang `write`, Rolle `editor`, **nicht** auf Projekte beschränkt, wenn Strippenwerk neue Projekte anlegen soll), Dienstkonto in bestehenden Projekten als **Bearbeiter** eintragen.
+2. Strippenwerk: Verwaltung → **OpenPlan**: Adresse, Token `op_…`, „Verbindung testen“ (zeigt Dienstkonto und sichtbare Projekte), einschalten.
+3. Optional Rückrichtung: OpenPlan → Verwaltung → Webhooks → Ziel `https://<opp>/api/integrations/openplan/webhook`, Ereignis `task.status`; das Geheimnis `whsec_…` in Strippenwerk eintragen. Ereignisse des eigenen Dienstkontos werden dort ignoriert (keine Schleife).
 
-**Was Portwerk über die API tut** (nur die in diesem Dokument beschriebenen Endpunkte)
-- `GET /projects`, `GET /projects/{pid}` – Projekt und Vorgänge finden (Abschnitt „Patchaufträge (aus Portwerk)“ wird vorgeschlagen).
+**Was Strippenwerk über die API tut** (nur die in diesem Dokument beschriebenen Endpunkte)
+- `GET /projects`, `GET /projects/{pid}` – Projekt und Vorgänge finden (Abschnitt „Patchaufträge (aus Strippenwerk)“ wird vorgeschlagen).
 - `POST /projects/{pid}/tasks` – Vorgang je Patchauftrag (Name `PA-… Titel`, Dauer und frühester Beginn aus dem Zeitraum des Auftrags).
-- `POST /tasks/{tid}/events` mit `system=portwerk`, `ref=PA-…`, `url=<Link zum Auftrag>` – Referenz und Rückmeldung in einem Schritt. Der Status hat in OpenPlan Vorrang vor dem Fortschritt, deshalb sendet Portwerk *entweder* `percent` *oder* `status`:
+- `POST /tasks/{tid}/events` mit `system=portwerk`, `ref=PA-…`, `url=<Link zum Auftrag>` – Referenz und Rückmeldung in einem Schritt. Der Status hat in OpenPlan Vorrang vor dem Fortschritt, deshalb sendet Strippenwerk *entweder* `percent` *oder* `status`:
 
 | Patchauftrag | Rückmeldung an den Vorgang |
 |---|---|
@@ -167,5 +167,5 @@ Portwerk (Planung von Verkabelung, Patchungen und Geräteeinbau) hängt seine **
 
 - `POST /projects/wizard` mit `kind=patchpanel` – Projekt aus der Vorlage **Einbau Patchfelder / Verkabelung** (Planung, Beschaffung, Montage je Standort, Trunk und Patchung, Messung und Abnahme, Übergabe) samt Mitgliedern.
 - `GET /users/directory?q=` – OpenPlan-Benutzernamen der Beteiligten auflösen.
-- `GET /absences?start=YYYY-MM-DD&end=YYYY-MM-DD` (ab 0.15.0) – persönliche Abwesenheiten aller aktiven Benutzer, die sich mit dem Zeitraum überschneiden (Standard: ab heute ein Jahr, höchstens 800 Tage). **Nur mit einem API-Zugang, dem unter Verwaltung → API-Zugänge die Freigabe „Abwesenheiten“ gegeben wurde**; sonst 403. Antwort: `{"start", "end", "absences": [{"id", "username", "display_name", "email", "start_date", "end_date", "kind"}]}`, `kind` = `vacation` | `training` | `other` (Krankheit wird als `other` ausgegeben, Notizen werden nie geliefert). Portwerk ordnet über den Benutzernamen, sonst über die eindeutige E-Mail-Adresse zu.
+- `GET /absences?start=YYYY-MM-DD&end=YYYY-MM-DD` (ab 0.15.0) – persönliche Abwesenheiten aller aktiven Benutzer, die sich mit dem Zeitraum überschneiden (Standard: ab heute ein Jahr, höchstens 800 Tage). **Nur mit einem API-Zugang, dem unter Verwaltung → API-Zugänge die Freigabe „Abwesenheiten“ gegeben wurde**; sonst 403. Antwort: `{"start", "end", "absences": [{"id", "username", "display_name", "email", "start_date", "end_date", "kind"}]}`, `kind` = `vacation` | `training` | `other` (Krankheit wird als `other` ausgegeben, Notizen werden nie geliefert). Strippenwerk ordnet über den Benutzernamen, sonst über die eindeutige E-Mail-Adresse zu.
 Ein Ausfall von OpenPlan stört den Patchauftrag nie; der Fehler steht am Auftrag, „Jetzt abgleichen“ holt den Abgleich nach.
